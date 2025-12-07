@@ -1,0 +1,13 @@
+{
+  "name": "certificate-dapp",
+  "version": "1.0.0",
+  "description": "Blockchain certificate",
+  "devDependencies": {
+    "hardhat": "2.19.4",
+    "@nomicfoundation/hardhat-ethers": "3.0.5",
+    "source-map": "0.6.1"
+  },
+  "dependencies": {
+    "ethers": "6.10.0"
+  }
+}

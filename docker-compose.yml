@@ -1,0 +1,59 @@
+version: "3.8"
+
+services:
+  ganache:
+    image: trufflesuite/ganache:v7.9.1
+    container_name: cert-ganache
+    command: 
+      - "--host=0.0.0.0"
+      - "--chain.chainId=1337"
+      - "--wallet.totalAccounts=10"
+      - "--miner.blockTime=1"
+    ports:
+      - "8545:8545"
+    networks:
+      - certnet
+   
+
+  hardhat:
+    image: node:20
+    container_name: cert-hardhat
+    working_dir: /workspace
+    volumes:
+      - ./dapp:/workspace
+    depends_on:
+      - ganache
+
+    networks:
+      - certnet
+    environment:
+      - GANACHE_URL=http://ganache:8545
+      
+    command: tail -f /dev/null
+
+  client:
+    image: node:20
+    container_name: cert-client
+    working_dir: /app
+    volumes:
+      - ./client:/app
+      - ./dapp:/workspace
+    environment:
+      - RPC_URL=http://ganache:8545
+    depends_on:
+      - hardhat
+    networks:
+      - certnet
+    stdin_open: true
+    tty: true
+    command: >
+      sh -c "
+        npm install &&
+        echo 'Client hazır' &&
+        tail -f /dev/null
+      "
+
+networks:
+  certnet:
+    name: certnet
+    driver: bridge
